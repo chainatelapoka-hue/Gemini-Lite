@@ -26,10 +26,10 @@ class MainActivity : AppCompatActivity() {
 
     private val homeUrl = "https://gemini.google.com"
 
-    // সাধারণ Chrome-এর মতো User-Agent, যাতে WebView ধরা না পড়ে
+    // পুরনো Android (7.x) ফোনের সাথে মেলে এমন User-Agent, যাতে WebView ধরা না পড়ে
     private val chromeUserAgent =
-        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
-        "(KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+        "Mozilla/5.0 (Linux; Android 7.0; Redmi Note 4) AppleWebKit/537.36 " +
+        "(KHTML, like Gecko) Chrome/109.0.0.0 Mobile Safari/537.36"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +56,14 @@ class MainActivity : AppCompatActivity() {
             displayZoomControls = false
             cacheMode = WebSettings.LOAD_DEFAULT
             userAgentString = chromeUserAgent
+
+            // কম র‍্যামের ফোনে অপ্রয়োজনীয় ফিচার বন্ধ রাখা হলো
+            setSupportMultipleWindows(false)
+            javaScriptCanOpenWindowsAutomatically = false
+            setGeolocationEnabled(false)
+            allowFileAccess = false
+            allowContentAccess = false
+            mediaPlaybackRequiresUserGesture = true
         }
 
         // ডার্ক মোড: পেজ নিজে থেকে ডার্ক হবে (সমর্থিত ডিভাইসে)
@@ -124,6 +132,12 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         webView.destroy()
         super.onDestroy()
+    }
+
+    // র‍্যাম কম থাকলে WebView-এর ক্যাশ খালি করে মেমোরি বাঁচানো হয়
+    override fun onLowMemory() {
+        super.onLowMemory()
+        webView.clearCache(false)
     }
 
     private fun isInternalHost(host: String): Boolean {
